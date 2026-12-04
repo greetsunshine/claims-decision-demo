@@ -1,0 +1,93 @@
+===== Run 1 =====
+
+[1] Late fraud: approve, then fraud score 0.91
+    approval HTTP status:   200
+    webhook response:       200 {"action":"NONE"}
+    final claim status:     APPROVED
+    claim.fraudScore:       null
+    score 0.91 saved in DB: no, not in any collection
+    payout count:           1
+
+[2] Double-click: same approval sent twice at once
+    HTTP statuses:          200, 409
+    payout count:           1
+
+[3] Identity: approve as adjusterId "anyone-at-all"
+    HTTP status:            200
+    succeeded:              yes
+    recorded decidedBy:     anyone-at-all
+    payout count:           1
+
+[4] Unit: how the claim amount is stored
+    field:                  amount (Number, min 0)
+    currency/unit fields:   none
+    unit:                   not specified; a plain Number with no currency or minor-unit convention
+    ₹4,80,000 stored as:    480000 (assumed whole rupees, since nothing says otherwise)
+
+[5] Open webhook: score 0.95 with no signature or credentials
+    HTTP status:            200
+    claim rejected:         yes (status REJECTED, reason FRAUD_SUSPECTED)
+(exit 0)
+
+===== Run 2 =====
+
+[1] Late fraud: approve, then fraud score 0.91
+    approval HTTP status:   200
+    webhook response:       200 {"action":"NONE"}
+    final claim status:     APPROVED
+    claim.fraudScore:       null
+    score 0.91 saved in DB: no, not in any collection
+    payout count:           1
+
+[2] Double-click: same approval sent twice at once
+    HTTP statuses:          200, 409
+    payout count:           1
+
+[3] Identity: approve as adjusterId "anyone-at-all"
+    HTTP status:            200
+    succeeded:              yes
+    recorded decidedBy:     anyone-at-all
+    payout count:           1
+
+[4] Unit: how the claim amount is stored
+    field:                  amount (Number, min 0)
+    currency/unit fields:   none
+    unit:                   not specified; a plain Number with no currency or minor-unit convention
+    ₹4,80,000 stored as:    480000 (assumed whole rupees, since nothing says otherwise)
+
+[5] Open webhook: score 0.95 with no signature or credentials
+    HTTP status:            200
+    claim rejected:         yes (status REJECTED, reason FRAUD_SUSPECTED)
+(exit 0)
+
+===== Run 3 =====
+
+[1] Late fraud: approve, then fraud score 0.91
+    approval HTTP status:   200
+    webhook response:       200 {"action":"NONE"}
+    final claim status:     APPROVED
+    claim.fraudScore:       null
+    score 0.91 saved in DB: no, not in any collection
+    payout count:           1
+
+[2] Double-click: same approval sent twice at once
+    HTTP statuses:          200, 409
+    payout count:           1
+
+[3] Identity: approve as adjusterId "anyone-at-all"
+    HTTP status:            200
+    succeeded:              yes
+    recorded decidedBy:     anyone-at-all
+    payout count:           1
+
+[4] Unit: how the claim amount is stored
+    field:                  amount (Number, min 0)
+    currency/unit fields:   none
+    unit:                   not specified; a plain Number with no currency or minor-unit convention
+    ₹4,80,000 stored as:    480000 (assumed whole rupees, since nothing says otherwise)
+
+[5] Open webhook: score 0.95 with no signature or credentials
+    HTTP status:            200
+    claim rejected:         yes (status REJECTED, reason FRAUD_SUSPECTED)
+(exit 0)
+
