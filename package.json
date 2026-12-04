@@ -1,0 +1,22 @@
+{
+  "name": "claims-decision-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Claims decision service: adjuster decisions, payouts and fraud-score webhook",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongoose": "^8.24.12"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.4.0",
+    "supertest": "^7.3.2"
+  }
+}
