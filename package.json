@@ -1,0 +1,26 @@
+{
+  "name": "v1-run-1",
+  "version": "1.0.0",
+  "description": "Synthetic demo code for The Living Craft webinar 'AI-Assisted Development: What Will Break? How Do You Overcome These Breaks?'. No real customer data.",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest --runInBand",
+    "start": "node src/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongoose": "^9.13.2"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "mongodb-memory-server": "^11.4.0",
+    "supertest": "^7.3.2"
+  },
+  "jest": {
+    "testEnvironment": "node"
+  }
+}
