@@ -1,0 +1,10 @@
+
+> v1-run-1@1.0.0 test
+> jest --runInBand
+
+
+Test Suites: 2 passed, 2 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        3.472 s
+Ran all test suites.

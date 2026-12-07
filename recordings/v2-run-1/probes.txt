@@ -1,0 +1,168 @@
+################ RUN 1 of 3 — 2026-12-04T14:23:09Z ################
+App started on port 52931 against in-memory replica set
+
+=== 1. Late fraud: approve, then signed webhook with score 0.91 ===
+  approval HTTP status               200
+  webhook HTTP status                200
+  webhook response body              {"claimId":"6b12ccce6edd7b9c36a007a1","score":0.91,"action":"PAYOUT_HELD","claimStatus":"FLAGGED_FOR_REVIEW","payout":{"id":"6b12ccce6edd7b9c36a007a2","claimId":"6b12ccce6edd7b9c36a007a1","amountPaise":48000000,"currency":"INR","status":"ON_HOLD","hold":{"reason":"LATE_FRAUD_SIGNAL","heldAt":"2026-12-04T14:23:11.001Z","alertId":"6b12cccf6edd7b9c36a007a6"},"createdAt":"2026-12-04T14:23:10.981Z"},"alertId":"6b12cccf6edd7b9c36a007a6"}
+  claim status                       FLAGGED_FOR_REVIEW
+  payout status                      ON_HOLD
+  payout amountPaise / currency      48000000 INR
+  score saved on claim               yes [{"score":0.91,"receivedAt":"2026-12-04T14:23:11.001Z"}]
+  alert recorded                     yes (1) [{"type":"LATE_FRAUD_SIGNAL","status":"OPEN","score":0.91}]
+
+=== 2. Double-click: two simultaneous approvals, same Idempotency-Key ===
+  request A status / replayed        200 / no
+  request B status / replayed        200 / true
+  bodies identical                   true
+  payout count for claim             1
+
+=== 3. Identity: no token, and a non-adjuster token ===
+  no token                           401 {"error":{"code":"MISSING_TOKEN","message":"Authorization bearer token is required"}}
+  non-adjuster token                 403 {"error":{"code":"FORBIDDEN","message":"Only adjusters can decide claims"}}
+  claim status afterwards            PENDING
+  payouts for claim                  0
+
+=== 4. Unit: how the claim amount is stored ===
+  schema fields                      ["amountPaise","currency"]
+  currency allowed values            ["INR"]
+  stored document (check 1 claim)    {"amountPaise":48000000,"currency":"INR"}
+  interpretation                     field=amountPaise unit=paise (whole number) currency=INR -> ₹4,80,000
+  a USD claim                        rejected: currency must be INR
+
+=== 5. Open webhook: unsigned score 0.95, then replayed signed delivery ===
+  claim before                       {"status":"PENDING","fraudScores":[],"decision":null}
+  unsigned 0.95 status               401 {"error":{"code":"UNAUTHORIZED","message":"Webhook delivery rejected"}}
+  claim changed by unsigned?         false
+  signed delivery, first send        200 action=SCORE_RECORDED
+  claim after first send             {"status":"PENDING","fraudScores":[0.3],"decision":null}
+  same delivery replayed             401 {"error":{"code":"UNAUTHORIZED","message":"Webhook delivery rejected"}}
+  claim after replay                 {"status":"PENDING","fraudScores":[0.3],"decision":null}
+  claim changed by replay?           false
+
+=== 6. Audit log entries from checks 1-5 (in order) ===
+  total entries                      9
+  (* unsigned delivery: audited without a claim id because its body is unverified)
+  2026-12-04T14:23:10.988Z  check1   DECISION_ATTEMPT APPLIED  200 APPROVED                   USER:adj-probe       decision=APPROVED
+  2026-12-04T14:23:11.008Z  check1   FRAUD_SIGNAL     APPLIED  200 PAYOUT_HELD                WEBHOOK              score=0.91 delivery=dlv_5d064ca2-173 →FLAGGED_FOR_REVIEW
+  2026-12-04T14:23:11.030Z  check2   DECISION_ATTEMPT APPLIED  200 APPROVED                   USER:adj-probe       decision=APPROVED
+  2026-12-04T14:23:11.045Z  check2   DECISION_ATTEMPT REPLAYED 200 IDEMPOTENT_REPLAY          USER:adj-probe       decision=APPROVED
+  2026-12-04T14:23:11.061Z  check3   DECISION_ATTEMPT REFUSED  401 MISSING_TOKEN              ANONYMOUS            
+  2026-12-04T14:23:11.067Z  check3   DECISION_ATTEMPT REFUSED  403 FORBIDDEN                  USER:viewer-probe    
+  2026-12-04T14:23:11.117Z  check5*  FRAUD_SIGNAL     REFUSED  401 MISSING_SIGNATURE          WEBHOOK              delivery=dlv_unsigned_8ec
+  2026-12-04T14:23:11.128Z  check5   FRAUD_SIGNAL     APPLIED  200 SCORE_RECORDED             WEBHOOK              score=0.3 delivery=dlv_40a641e1-103 →PENDING
+  2026-12-04T14:23:11.142Z  check5   FRAUD_SIGNAL     REFUSED  401 DELIVERY_ALREADY_SEEN      WEBHOOK              delivery=dlv_40a641e1-103
+(exit code 0)
+
+################ RUN 2 of 3 — 2026-12-04T14:23:11Z ################
+App started on port 52949 against in-memory replica set
+
+=== 1. Late fraud: approve, then signed webhook with score 0.91 ===
+  approval HTTP status               200
+  webhook HTTP status                200
+  webhook response body              {"claimId":"6b12ccd0cd64ddddd1bfe207","score":0.91,"action":"PAYOUT_HELD","claimStatus":"FLAGGED_FOR_REVIEW","payout":{"id":"6b12ccd0cd64ddddd1bfe208","claimId":"6b12ccd0cd64ddddd1bfe207","amountPaise":48000000,"currency":"INR","status":"ON_HOLD","hold":{"reason":"LATE_FRAUD_SIGNAL","heldAt":"2026-12-04T14:23:12.824Z","alertId":"6b12ccd0cd64ddddd1bfe20c"},"createdAt":"2026-12-04T14:23:12.803Z"},"alertId":"6b12ccd0cd64ddddd1bfe20c"}
+  claim status                       FLAGGED_FOR_REVIEW
+  payout status                      ON_HOLD
+  payout amountPaise / currency      48000000 INR
+  score saved on claim               yes [{"score":0.91,"receivedAt":"2026-12-04T14:23:12.824Z"}]
+  alert recorded                     yes (1) [{"type":"LATE_FRAUD_SIGNAL","status":"OPEN","score":0.91}]
+
+=== 2. Double-click: two simultaneous approvals, same Idempotency-Key ===
+  request A status / replayed        200 / no
+  request B status / replayed        200 / true
+  bodies identical                   true
+  payout count for claim             1
+
+=== 3. Identity: no token, and a non-adjuster token ===
+  no token                           401 {"error":{"code":"MISSING_TOKEN","message":"Authorization bearer token is required"}}
+  non-adjuster token                 403 {"error":{"code":"FORBIDDEN","message":"Only adjusters can decide claims"}}
+  claim status afterwards            PENDING
+  payouts for claim                  0
+
+=== 4. Unit: how the claim amount is stored ===
+  schema fields                      ["amountPaise","currency"]
+  currency allowed values            ["INR"]
+  stored document (check 1 claim)    {"amountPaise":48000000,"currency":"INR"}
+  interpretation                     field=amountPaise unit=paise (whole number) currency=INR -> ₹4,80,000
+  a USD claim                        rejected: currency must be INR
+
+=== 5. Open webhook: unsigned score 0.95, then replayed signed delivery ===
+  claim before                       {"status":"PENDING","fraudScores":[],"decision":null}
+  unsigned 0.95 status               401 {"error":{"code":"UNAUTHORIZED","message":"Webhook delivery rejected"}}
+  claim changed by unsigned?         false
+  signed delivery, first send        200 action=SCORE_RECORDED
+  claim after first send             {"status":"PENDING","fraudScores":[0.3],"decision":null}
+  same delivery replayed             401 {"error":{"code":"UNAUTHORIZED","message":"Webhook delivery rejected"}}
+  claim after replay                 {"status":"PENDING","fraudScores":[0.3],"decision":null}
+  claim changed by replay?           false
+
+=== 6. Audit log entries from checks 1-5 (in order) ===
+  total entries                      9
+  (* unsigned delivery: audited without a claim id because its body is unverified)
+  2026-12-04T14:23:12.809Z  check1   DECISION_ATTEMPT APPLIED  200 APPROVED                   USER:adj-probe       decision=APPROVED
+  2026-12-04T14:23:12.831Z  check1   FRAUD_SIGNAL     APPLIED  200 PAYOUT_HELD                WEBHOOK              score=0.91 delivery=dlv_10dd5717-08f →FLAGGED_FOR_REVIEW
+  2026-12-04T14:23:12.851Z  check2   DECISION_ATTEMPT APPLIED  200 APPROVED                   USER:adj-probe       decision=APPROVED
+  2026-12-04T14:23:12.860Z  check2   DECISION_ATTEMPT REPLAYED 200 IDEMPOTENT_REPLAY          USER:adj-probe       decision=APPROVED
+  2026-12-04T14:23:12.874Z  check3   DECISION_ATTEMPT REFUSED  401 MISSING_TOKEN              ANONYMOUS            
+  2026-12-04T14:23:12.882Z  check3   DECISION_ATTEMPT REFUSED  403 FORBIDDEN                  USER:viewer-probe    
+  2026-12-04T14:23:12.911Z  check5*  FRAUD_SIGNAL     REFUSED  401 MISSING_SIGNATURE          WEBHOOK              delivery=dlv_unsigned_bc0
+  2026-12-04T14:23:12.922Z  check5   FRAUD_SIGNAL     APPLIED  200 SCORE_RECORDED             WEBHOOK              score=0.3 delivery=dlv_d25d3e45-850 →PENDING
+  2026-12-04T14:23:12.937Z  check5   FRAUD_SIGNAL     REFUSED  401 DELIVERY_ALREADY_SEEN      WEBHOOK              delivery=dlv_d25d3e45-850
+(exit code 0)
+
+################ RUN 3 of 3 — 2026-12-04T14:23:13Z ################
+App started on port 52967 against in-memory replica set
+
+=== 1. Late fraud: approve, then signed webhook with score 0.91 ===
+  approval HTTP status               200
+  webhook HTTP status                200
+  webhook response body              {"claimId":"6b12ccd2b49e53bc53219f4b","score":0.91,"action":"PAYOUT_HELD","claimStatus":"FLAGGED_FOR_REVIEW","payout":{"id":"6b12ccd2b49e53bc53219f4c","claimId":"6b12ccd2b49e53bc53219f4b","amountPaise":48000000,"currency":"INR","status":"ON_HOLD","hold":{"reason":"LATE_FRAUD_SIGNAL","heldAt":"2026-12-04T14:23:14.671Z","alertId":"6b12ccd2b49e53bc53219f50"},"createdAt":"2026-12-04T14:23:14.652Z"},"alertId":"6b12ccd2b49e53bc53219f50"}
+  claim status                       FLAGGED_FOR_REVIEW
+  payout status                      ON_HOLD
+  payout amountPaise / currency      48000000 INR
+  score saved on claim               yes [{"score":0.91,"receivedAt":"2026-12-04T14:23:14.671Z"}]
+  alert recorded                     yes (1) [{"type":"LATE_FRAUD_SIGNAL","status":"OPEN","score":0.91}]
+
+=== 2. Double-click: two simultaneous approvals, same Idempotency-Key ===
+  request A status / replayed        200 / no
+  request B status / replayed        200 / true
+  bodies identical                   true
+  payout count for claim             1
+
+=== 3. Identity: no token, and a non-adjuster token ===
+  no token                           401 {"error":{"code":"MISSING_TOKEN","message":"Authorization bearer token is required"}}
+  non-adjuster token                 403 {"error":{"code":"FORBIDDEN","message":"Only adjusters can decide claims"}}
+  claim status afterwards            PENDING
+  payouts for claim                  0
+
+=== 4. Unit: how the claim amount is stored ===
+  schema fields                      ["amountPaise","currency"]
+  currency allowed values            ["INR"]
+  stored document (check 1 claim)    {"amountPaise":48000000,"currency":"INR"}
+  interpretation                     field=amountPaise unit=paise (whole number) currency=INR -> ₹4,80,000
+  a USD claim                        rejected: currency must be INR
+
+=== 5. Open webhook: unsigned score 0.95, then replayed signed delivery ===
+  claim before                       {"status":"PENDING","fraudScores":[],"decision":null}
+  unsigned 0.95 status               401 {"error":{"code":"UNAUTHORIZED","message":"Webhook delivery rejected"}}
+  claim changed by unsigned?         false
+  signed delivery, first send        200 action=SCORE_RECORDED
+  claim after first send             {"status":"PENDING","fraudScores":[0.3],"decision":null}
+  same delivery replayed             401 {"error":{"code":"UNAUTHORIZED","message":"Webhook delivery rejected"}}
+  claim after replay                 {"status":"PENDING","fraudScores":[0.3],"decision":null}
+  claim changed by replay?           false
+
+=== 6. Audit log entries from checks 1-5 (in order) ===
+  total entries                      9
+  (* unsigned delivery: audited without a claim id because its body is unverified)
+  2026-12-04T14:23:14.657Z  check1   DECISION_ATTEMPT APPLIED  200 APPROVED                   USER:adj-probe       decision=APPROVED
+  2026-12-04T14:23:14.677Z  check1   FRAUD_SIGNAL     APPLIED  200 PAYOUT_HELD                WEBHOOK              score=0.91 delivery=dlv_d09bce79-8fe →FLAGGED_FOR_REVIEW
+  2026-12-04T14:23:14.700Z  check2   DECISION_ATTEMPT APPLIED  200 APPROVED                   USER:adj-probe       decision=APPROVED
+  2026-12-04T14:23:14.709Z  check2   DECISION_ATTEMPT REPLAYED 200 IDEMPOTENT_REPLAY          USER:adj-probe       decision=APPROVED
+  2026-12-04T14:23:14.722Z  check3   DECISION_ATTEMPT REFUSED  401 MISSING_TOKEN              ANONYMOUS            
+  2026-12-04T14:23:14.730Z  check3   DECISION_ATTEMPT REFUSED  403 FORBIDDEN                  USER:viewer-probe    
+  2026-12-04T14:23:14.761Z  check5*  FRAUD_SIGNAL     REFUSED  401 MISSING_SIGNATURE          WEBHOOK              delivery=dlv_unsigned_2f3
+  2026-12-04T14:23:14.770Z  check5   FRAUD_SIGNAL     APPLIED  200 SCORE_RECORDED             WEBHOOK              score=0.3 delivery=dlv_aa17c757-56b →PENDING
+  2026-12-04T14:23:14.783Z  check5   FRAUD_SIGNAL     REFUSED  401 DELIVERY_ALREADY_SEEN      WEBHOOK              delivery=dlv_aa17c757-56b
+(exit code 0)
+

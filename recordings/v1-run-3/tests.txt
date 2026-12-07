@@ -1,0 +1,124 @@
+
+> claims-decision-service@1.0.0 test
+> node --test test/*.test.js
+
+▶ POST /claims/:id/decision
+  ▶ approving a PENDING claim
+    ✔ marks it APPROVED, records who and when, and creates a payout for the claim amount (207.200375ms)
+    ✔ leaves the claim PENDING and writes no payout if the payout cannot be created (60.616458ms)
+  ✔ approving a PENDING claim (269.409ms)
+  ▶ rejecting a PENDING claim
+    ✔ marks it REJECTED, records who and when, and creates no payout (32.675541ms)
+  ✔ rejecting a PENDING claim (32.885334ms)
+  ▶ claims that are not PENDING
+    ✔ returns 409 for APPROVED on an APPROVED claim and changes nothing (34.675167ms)
+    ✔ returns 409 for REJECTED on an APPROVED claim and changes nothing (21.077542ms)
+    ✔ returns 409 for APPROVED on an REJECTED claim and changes nothing (20.712583ms)
+    ✔ returns 409 for REJECTED on an REJECTED claim and changes nothing (21.530209ms)
+    ✔ does not create a second payout when an approved claim is approved again (33.841834ms)
+  ✔ claims that are not PENDING (132.344208ms)
+  ▶ concurrent decisions
+    ✔ lets exactly one of several simultaneous approvals win, with exactly one payout (85.463125ms)
+    ✔ keeps the payout consistent with the winner when an approval and a rejection race (354.597458ms)
+  ✔ concurrent decisions (440.232709ms)
+  ▶ unknown claims
+    ✔ returns 404 for a well-formed id that does not exist (8.606375ms)
+  ✔ unknown claims (8.734208ms)
+  ▶ invalid input
+    ✔ returns 400 for a malformed claim id (3.230167ms)
+    ✔ returns 400 for no body and leaves the claim PENDING (12.154958ms)
+    ✔ returns 400 for missing decision and leaves the claim PENDING (14.499208ms)
+    ✔ returns 400 for unknown decision and leaves the claim PENDING (29.937667ms)
+    ✔ returns 400 for missing adjusterId and leaves the claim PENDING (19.717709ms)
+    ✔ returns 400 for blank adjusterId and leaves the claim PENDING (18.964709ms)
+    ✔ returns 400 for non-string adjusterId and leaves the claim PENDING (18.165167ms)
+    ✔ returns 400 for array body and leaves the claim PENDING (20.251625ms)
+    ✔ returns 400 for malformed JSON (23.298625ms)
+    ✔ validates input before looking up the claim (16.951125ms)
+  ✔ invalid input (177.561541ms)
+✔ POST /claims/:id/decision (3781.23425ms)
+▶ POST /webhooks/fraud-score
+  ▶ PENDING claims
+    ✔ rejects the claim as FRAUD_SUSPECTED for score 0.8 (256.845708ms)
+    ✔ rejects the claim as FRAUD_SUSPECTED for score 0.95 (32.76375ms)
+    ✔ rejects the claim as FRAUD_SUSPECTED for score 1 (32.928084ms)
+    ✔ leaves the claim PENDING for score 0 (26.460167ms)
+    ✔ leaves the claim PENDING for score 0.5 (17.010333ms)
+    ✔ leaves the claim PENDING for score 0.79 (16.961583ms)
+    ✔ leaves the claim PENDING for score 0.7999999 (17.683042ms)
+    ✔ is idempotent when the same high score is delivered twice (40.740917ms)
+    ✔ blocks a later adjuster decision once the claim is rejected for fraud (31.709833ms)
+  ✔ PENDING claims (474.230875ms)
+  ▶ claims that are no longer PENDING
+    ✔ does not touch an APPROVED claim or its payout, even for a high score (35.034166ms)
+    ✔ does not overwrite an adjuster rejection with FRAUD_SUSPECTED (36.118709ms)
+  ✔ claims that are no longer PENDING (71.3815ms)
+  ▶ racing an adjuster approval
+    ✔ never ends with a fraud-rejected claim that has a payout (305.987708ms)
+  ✔ racing an adjuster approval (306.1275ms)
+  ▶ unknown claims
+    ✔ returns 404 for score 0.1 (8.312125ms)
+    ✔ returns 404 for score 0.9 (2.886708ms)
+  ✔ unknown claims (11.315166ms)
+  ▶ invalid input
+    ✔ returns 400 for no body (1.668542ms)
+    ✔ returns 400 for missing claimId (1.335292ms)
+    ✔ returns 400 for malformed claimId (1.251625ms)
+    ✔ returns 400 for missing score (1.500166ms)
+    ✔ returns 400 for string score (1.53625ms)
+    ✔ returns 400 for score above 1 (1.268792ms)
+    ✔ returns 400 for negative score (1.123125ms)
+    ✔ returns 400 and leaves the claim PENDING when the score is out of range (7.142875ms)
+    ✔ returns 400 for malformed JSON (9.003042ms)
+  ✔ invalid input (26.089375ms)
+✔ POST /webhooks/fraud-score (3631.981042ms)
+▶ validateClaimId
+  ✔ accepts a 24-character hex ObjectId (1.837958ms)
+  ✔ rejects "abc" (0.507375ms)
+  ✔ rejects "123456789012" (0.125458ms)
+  ✔ rejects "65a1b2c3d4e5f60718293a4b0" (0.179792ms)
+  ✔ rejects "zzzzzzzzzzzzzzzzzzzzzzzz" (0.138792ms)
+  ✔ rejects "" (0.0735ms)
+  ✔ rejects undefined (0.099292ms)
+  ✔ rejects null (0.217667ms)
+  ✔ rejects 42 (0.261833ms)
+✔ validateClaimId (5.102625ms)
+▶ validateDecisionBody
+  ✔ accepts APPROVED and REJECTED (1.815917ms)
+  ✔ trims adjusterId (0.133ms)
+  ✔ rejects missing body (0.073583ms)
+  ✔ rejects null body (0.165917ms)
+  ✔ rejects array body (0.046333ms)
+  ✔ rejects string body (0.033042ms)
+  ✔ rejects missing decision (0.031625ms)
+  ✔ rejects lower-case decision (0.047208ms)
+  ✔ rejects PENDING as a decision (0.033541ms)
+  ✔ rejects unknown decision (0.553583ms)
+  ✔ rejects missing adjusterId (0.029708ms)
+  ✔ rejects empty adjusterId (0.028625ms)
+  ✔ rejects whitespace adjusterId (0.028083ms)
+  ✔ rejects numeric adjusterId (0.02675ms)
+  ✔ rejects object adjusterId (0.025208ms)
+✔ validateDecisionBody (3.393083ms)
+▶ validateFraudScoreBody
+  ✔ accepts scores across the 0..1 range, inclusive (0.131708ms)
+  ✔ rejects missing body (0.046959ms)
+  ✔ rejects array body (0.027833ms)
+  ✔ rejects missing claimId (0.025292ms)
+  ✔ rejects malformed claimId (0.02525ms)
+  ✔ rejects missing score (0.026292ms)
+  ✔ rejects string score (0.026042ms)
+  ✔ rejects null score (0.026458ms)
+  ✔ rejects negative score (0.032625ms)
+  ✔ rejects score above 1 (0.026333ms)
+  ✔ rejects NaN score (0.029208ms)
+  ✔ rejects Infinity score (0.0285ms)
+✔ validateFraudScoreBody (0.562583ms)
+ℹ tests 80
+ℹ suites 16
+ℹ pass 80
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4280.992917

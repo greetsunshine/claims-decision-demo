@@ -1,0 +1,116 @@
+
+> claims-decision-service@1.0.0 test
+> node --test --test-concurrency=1 test/*.test.js
+
+▶ concurrent decisions on the same claim
+  ✔ lets exactly one of many simultaneous approvals win, with one payout (87.517708ms)
+  ✔ lets exactly one of a simultaneous approve and reject win (25.10425ms)
+  ✔ never leaves a claim both fraud-rejected and paid out when approval races the webhook (227.670208ms)
+✔ concurrent decisions on the same claim (1682.160792ms)
+▶ POST /claims/:id/decision
+  ▶ approving a PENDING claim
+    ✔ marks the claim APPROVED and records who decided and when (61.22625ms)
+    ✔ creates exactly one payout for the claim amount and currency (35.712333ms)
+    ✔ trims whitespace around adjusterId before recording it (20.595167ms)
+    ✔ rolls back the approval if the payout cannot be created (29.232958ms)
+    ✔ creates exactly one payout when the transaction is retried after a transient commit failure (28.372167ms)
+  ✔ approving a PENDING claim (175.787083ms)
+  ▶ rejecting a PENDING claim
+    ✔ marks the claim REJECTED, records the decision and creates no payout (21.768583ms)
+  ✔ rejecting a PENDING claim (21.87925ms)
+  ▶ claims that are not PENDING
+    ✔ returns 409 for a APPROVED claim and changes nothing (18.94325ms)
+    ✔ returns 409 for a REJECTED claim and changes nothing (15.015375ms)
+    ✔ keeps the original decision when a claim is decided twice (22.743959ms)
+    ✔ does not create a second payout when an approved claim is approved again (23.415166ms)
+  ✔ claims that are not PENDING (80.363333ms)
+  ▶ unknown claims
+    ✔ returns 404 for a well-formed id that does not exist (9.410708ms)
+  ✔ unknown claims (9.4875ms)
+  ▶ invalid input
+    ✔ returns 400 for a malformed claim id (3.93475ms)
+    ✔ returns 400 for missing decision and leaves the claim PENDING (9.661791ms)
+    ✔ returns 400 for lowercase decision and leaves the claim PENDING (23.927291ms)
+    ✔ returns 400 for PENDING as a decision and leaves the claim PENDING (20.6215ms)
+    ✔ returns 400 for unknown decision and leaves the claim PENDING (16.738584ms)
+    ✔ returns 400 for non-string decision and leaves the claim PENDING (16.891834ms)
+    ✔ returns 400 for missing adjusterId and leaves the claim PENDING (15.308833ms)
+    ✔ returns 400 for empty adjusterId and leaves the claim PENDING (16.048083ms)
+    ✔ returns 400 for whitespace adjusterId and leaves the claim PENDING (14.876916ms)
+    ✔ returns 400 for numeric adjusterId and leaves the claim PENDING (10.2945ms)
+    ✔ returns 400 for object adjusterId and leaves the claim PENDING (15.415625ms)
+    ✔ returns 400 for overlong adjusterId and leaves the claim PENDING (15.586125ms)
+    ✔ returns 400 for array body and leaves the claim PENDING (14.920083ms)
+    ✔ reports every invalid field at once (13.018209ms)
+    ✔ returns 400 for malformed JSON (12.936875ms)
+    ✔ returns 400 when there is no JSON body (13.898083ms)
+    ✔ returns 400 (not 404) for an invalid body on an unknown claim (4.996834ms)
+  ✔ invalid input (239.633875ms)
+✔ POST /claims/:id/decision (1627.816208ms)
+▶ POST /webhooks/fraud-score
+  ▶ high scores on PENDING claims
+    ✔ rejects the claim with FRAUD_SUSPECTED at score 0.8 (64.185583ms)
+    ✔ rejects the claim with FRAUD_SUSPECTED at score 0.95 (23.233625ms)
+    ✔ rejects the claim with FRAUD_SUSPECTED at score 1 (19.565833ms)
+  ✔ high scores on PENDING claims (107.654417ms)
+  ▶ low scores
+    ✔ leaves a PENDING claim untouched at score 0 (12.216541ms)
+    ✔ leaves a PENDING claim untouched at score 0.5 (13.217792ms)
+    ✔ leaves a PENDING claim untouched at score 0.79 (14.963417ms)
+    ✔ leaves a PENDING claim untouched at score 0.7999999 (12.389ms)
+  ✔ low scores (53.08425ms)
+  ▶ claims that are no longer PENDING
+    ✔ does not reject a claim an adjuster already approved, and keeps its payout (24.754708ms)
+    ✔ does not overwrite an adjuster rejection with FRAUD_SUSPECTED (20.002917ms)
+    ✔ is safe to redeliver: the second delivery changes nothing (19.539458ms)
+    ✔ blocks a later adjuster decision once fraud has rejected the claim (30.899166ms)
+  ✔ claims that are no longer PENDING (95.412625ms)
+  ▶ unknown claims
+    ✔ returns 404 at score 0.9 (7.093916ms)
+    ✔ returns 404 at score 0.1 (1.947792ms)
+  ✔ unknown claims (9.134125ms)
+  ▶ invalid input
+    ✔ returns 400 for missing claimId and leaves the claim PENDING (8.486084ms)
+    ✔ returns 400 for malformed claimId and leaves the claim PENDING (13.013292ms)
+    ✔ returns 400 for numeric claimId and leaves the claim PENDING (13.879959ms)
+    ✔ returns 400 for missing score and leaves the claim PENDING (15.832667ms)
+    ✔ returns 400 for null score and leaves the claim PENDING (11.973208ms)
+    ✔ returns 400 for string score and leaves the claim PENDING (12.015084ms)
+    ✔ returns 400 for score above 1 and leaves the claim PENDING (12.793042ms)
+    ✔ returns 400 for negative score and leaves the claim PENDING (11.4865ms)
+    ✔ returns 400 for array body and leaves the claim PENDING (17.236459ms)
+    ✔ returns 400 for malformed JSON (9.203375ms)
+  ✔ invalid input (126.26425ms)
+  ▶ signature verification
+    ✔ returns 401 and changes nothing when the signature is missing (8.413958ms)
+    ✔ returns 401 for a signature made with the wrong secret (14.993ms)
+    ✔ returns 401 when the body was changed after signing (11.818208ms)
+    ✔ returns 401 for a garbage signature header (13.592625ms)
+  ✔ signature verification (48.982ms)
+✔ POST /webhooks/fraud-score (1497.898958ms)
+▶ validateClaimId
+  ✔ accepts a 24-character hex id (0.381125ms)
+  ✔ rejects anything else (0.269791ms)
+✔ validateClaimId (1.118167ms)
+▶ validateDecisionBody
+  ✔ accepts APPROVED and REJECTED and trims adjusterId (0.425875ms)
+  ✔ ignores unknown extra fields rather than passing them through (0.087333ms)
+  ✔ rejects non-object bodies (0.102375ms)
+✔ validateDecisionBody (0.717791ms)
+▶ validateFraudScoreBody
+  ✔ accepts scores from 0 to 1 inclusive (0.128666ms)
+  ✔ rejects non-finite and out-of-range scores (0.138833ms)
+✔ validateFraudScoreBody (0.35875ms)
+▶ requireWebhookSignature
+  ✔ refuses to be configured without a secret (0.113209ms)
+  ✔ passes a correctly signed body (0.371708ms)
+  ✔ fails with 401 for missing, wrong-length and wrong signatures (0.139667ms)
+✔ requireWebhookSignature (0.713541ms)
+ℹ tests 68
+ℹ suites 18
+ℹ pass 68
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6087.258667

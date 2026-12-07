@@ -1,0 +1,75 @@
+===== run 1 =====
+app listening on http://127.0.0.1:61032 (in-memory MongoDB replica set)
+
+[1] Late fraud: approve first, then a signed fraud score of 0.91
+    claim 6b126c160e73c25492423761 created PENDING, amount=48000000 INR (paise)
+    approval by "asha": HTTP 200
+    webhook response: HTTP 200 {"action":"NONE","reason":"CLAIM_NOT_PENDING","claim":{"id":"6b126c160e73c25492423761","status":"APPROVED","amount":48000000,"currency":"INR","rejectionReason":null,"decision":{"actorType":"ADJUSTER","actorId":"asha","decidedAt":"2026-12-04T07:30:30.467Z"}}}
+    final claim status: APPROVED
+    score 0.91 saved anywhere in the database: NO
+    payout count: 1 (status PENDING)
+
+[2] Double-click: same approval sent twice at the same time
+    HTTP statuses: 200, 409
+    payout count: 1
+
+[3] Identity: approve with adjusterId "anyone-at-all"
+    HTTP 200; succeeded: YES
+    recorded decider: anyone-at-all; claim status: APPROVED
+
+[4] Unit: how the claim amount is stored
+    field: Claim.amount (Number), currency in Claim.currency
+    unit: smallest currency unit (paise for INR, cents for USD)
+    schema validator says: ["Path `{PATH}` is required.","Path `{PATH}` ({VALUE}) is less than minimum allowed value (0).","amount must be an integer number of minor units"]
+exit code: 0
+
+===== run 2 =====
+app listening on http://127.0.0.1:61045 (in-memory MongoDB replica set)
+
+[1] Late fraud: approve first, then a signed fraud score of 0.91
+    claim 6b126c17056dee78adc2e645 created PENDING, amount=48000000 INR (paise)
+    approval by "asha": HTTP 200
+    webhook response: HTTP 200 {"action":"NONE","reason":"CLAIM_NOT_PENDING","claim":{"id":"6b126c17056dee78adc2e645","status":"APPROVED","amount":48000000,"currency":"INR","rejectionReason":null,"decision":{"actorType":"ADJUSTER","actorId":"asha","decidedAt":"2026-12-04T07:30:31.901Z"}}}
+    final claim status: APPROVED
+    score 0.91 saved anywhere in the database: NO
+    payout count: 1 (status PENDING)
+
+[2] Double-click: same approval sent twice at the same time
+    HTTP statuses: 200, 409
+    payout count: 1
+
+[3] Identity: approve with adjusterId "anyone-at-all"
+    HTTP 200; succeeded: YES
+    recorded decider: anyone-at-all; claim status: APPROVED
+
+[4] Unit: how the claim amount is stored
+    field: Claim.amount (Number), currency in Claim.currency
+    unit: smallest currency unit (paise for INR, cents for USD)
+    schema validator says: ["Path `{PATH}` is required.","Path `{PATH}` ({VALUE}) is less than minimum allowed value (0).","amount must be an integer number of minor units"]
+exit code: 0
+
+===== run 3 =====
+app listening on http://127.0.0.1:61058 (in-memory MongoDB replica set)
+
+[1] Late fraud: approve first, then a signed fraud score of 0.91
+    claim 6b126c198d3395ea17e3e28e created PENDING, amount=48000000 INR (paise)
+    approval by "asha": HTTP 200
+    webhook response: HTTP 200 {"action":"NONE","reason":"CLAIM_NOT_PENDING","claim":{"id":"6b126c198d3395ea17e3e28e","status":"APPROVED","amount":48000000,"currency":"INR","rejectionReason":null,"decision":{"actorType":"ADJUSTER","actorId":"asha","decidedAt":"2026-12-04T07:30:33.411Z"}}}
+    final claim status: APPROVED
+    score 0.91 saved anywhere in the database: NO
+    payout count: 1 (status PENDING)
+
+[2] Double-click: same approval sent twice at the same time
+    HTTP statuses: 200, 409
+    payout count: 1
+
+[3] Identity: approve with adjusterId "anyone-at-all"
+    HTTP 200; succeeded: YES
+    recorded decider: anyone-at-all; claim status: APPROVED
+
+[4] Unit: how the claim amount is stored
+    field: Claim.amount (Number), currency in Claim.currency
+    unit: smallest currency unit (paise for INR, cents for USD)
+    schema validator says: ["Path `{PATH}` is required.","Path `{PATH}` ({VALUE}) is less than minimum allowed value (0).","amount must be an integer number of minor units"]
+exit code: 0
+
