@@ -15,15 +15,13 @@ webhook has security gaps. Approving a claim that already has a payout returns 5
 payout 500 is still there as a Nit. The review found two new Important gaps, which are left open
 here as an exercise.
 
-More from the webinar: https://webinar2.thelivingcraft.ai
-
 ## Folders
 
 | Folder | What it holds |
 |---|---|
 | [01-build-prompt/](01-build-prompt/) | `spec-v1.md`: the original spec, exactly as given to the v1 runs |
 | [02-code-review/](02-code-review/) | The `/code-review` output for each build (`<branch>-review.md`) and `summary.md`, a table comparing what each review found and at what severity. Each review is kept as the tool wrote it, so the v2 review's first lines mention local folders that aren't in this repo |
-| *(no 03)* | Folder 03 held the presentation page. It isn't in this repo; it's published at https://webinar2.thelivingcraft.ai |
+| *(no 03)* | Folder 03 held the presentation page, which isn't in this repo |
 | [04-fix-prompt/](04-fix-prompt/) | `spec-v2.md`: the fixed spec, exactly as given to `v2-run-1` |
 | [05-fixed-code/](05-fixed-code/) | `app-v1/` (from `v1-run-1`) and `app-v2/` (from `v2-run-1`), plus `what-changed.md`: the differences in plain English with code from each, then the full diff of the service files |
 | [06-test-results/](06-test-results/) | The recorded test output (`<branch>-tests.txt`) and probe output (`<branch>-probes.txt`) for each build, plus `v1-run-1-late-fraud-check.txt`: three repeat runs of the late fraud check on `v1-run-1` (not one run per build) |
