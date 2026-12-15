@@ -2,8 +2,9 @@
 
 `app-v1` was built by the `v1-run-1` session from [spec v1](../01-build-prompt/spec-v1.md).
 `app-v2` was built by the `v2-run-1` session from [spec v2](../04-fix-prompt/spec-v2.md),
-which adds the "Requirements decided by the business" section. Neither app was edited after
-its session ended. In app-v1 one file, `src/claimService.js`, handles both decisions and
+which adds the "Requirements decided by the business" section. Neither app's code was edited after
+its session ended; only the webinar title in its README (and app-v1's `package.json` description)
+was updated later. In app-v1 one file, `src/claimService.js`, handles both decisions and
 fraud scores. app-v2 splits this into `src/services/decisionService.js` and
 `src/services/fraudSignalService.js`.
 

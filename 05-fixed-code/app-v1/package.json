@@ -1,7 +1,7 @@
 {
   "name": "v1-run-1",
   "version": "1.0.0",
-  "description": "Synthetic demo code for The Living Craft webinar 'AI-Assisted Development: What Will Break? How Do You Overcome These Breaks?'. No real customer data.",
+  "description": "Synthetic demo code for The Living Craft webinar 'AI Wrote It. It Broke. You Own It.' No real customer data.",
   "main": "index.js",
   "scripts": {
     "test": "jest --runInBand",
