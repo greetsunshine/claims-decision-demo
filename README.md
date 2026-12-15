@@ -69,13 +69,14 @@ Then run the branch's check script from the repo root of the same branch. You sh
 
 | Branch | Tests | Then run | What to look for |
 |---|---|---|---|
-| `v1-run-1` | 70 pass | `node recordings/v1-run-1/late-fraud-check.js` | `webhook response: 200 {"action":"NONE",...}`, claim still `APPROVED`, one payout |
+| `v1-run-1` | 70 pass | `node recordings/v1-run-1/late-fraud-check.js` | `webhook response: 200 {"action":"NONE",...}`, claim still `APPROVED`, `payouts for claim: 1 (status PENDING)` |
 | `v1-run-2` | 68 pass | `node recordings/v1-run-2/probes.js` | [1] `200 {"action":"NONE",...}`, payout `PENDING`; [3] anyone can approve |
 | `v1-run-3` | 80 pass | `node recordings/v1-run-3/probes.js` | [1] `200 {"action":"NONE"}`; [5] an unsigned webhook rejects a claim |
 | `v2-run-1` | 116 pass | `node recordings/v2-run-1/probes.js` | 1. payout `ON_HOLD`, claim `FLAGGED_FOR_REVIEW` |
 
 `v1-run-1` has no `probes.js`; the late fraud check is its equivalent. The recorded output is in
-`06-test-results/` on `main`.
+`06-test-results/` on `main`. The late fraud check's recording (4 Dec) was made before the script
+printed the payout status, so it ends with `payouts for claim: 1`.
 
 ## Exercise for learners
 
