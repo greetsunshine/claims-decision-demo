@@ -54,11 +54,11 @@ async function main() {
 
     // 4. Final state.
     const final = await Claim.findById(claim.id).lean();
-    const payouts = await Payout.countDocuments({ claimId: claim._id });
+    const payouts = await Payout.find({ claimId: claim._id }).lean();
     console.log(
       `final claim status: ${final.status} (decidedBy=${final.decidedBy}, rejectionReason=${final.rejectionReason}, fraudScore=${final.fraudScore})`,
     );
-    console.log(`payouts for claim: ${payouts}`);
+    console.log(`payouts for claim: ${payouts.length} (status ${payouts.map((p) => p.status).join(', ')})`);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await mongoose.disconnect();
